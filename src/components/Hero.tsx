@@ -73,13 +73,13 @@ const Hero = () => {
               className="text-2xl md:text-3xl font-semibold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-500 dark:from-blue-400 dark:to-indigo-400 mb-6"
               variants={itemVariants}
             >
-              MERN Stack Developer
+              Full Stack MERN Developer | 3+ Years Experience
             </motion.h2>
             <motion.p
               className="text-gray-600 dark:text-gray-300 mb-8 text-lg max-w-lg leading-relaxed"
               variants={itemVariants}
             >
-              A solution-oriented Full Stack Developer with 2+ years of experience building scalable web applications. Passionate about crafting responsive UIs, secure backends, and seamless user experiences.
+              Results-driven Full Stack MERN Developer with 3+ years of experience building scalable SaaS platforms, rental marketplaces, healthcare solutions, and enterprise web applications. Proficient in React.js, Next.js, Node.js, Express.js, PostgreSQL, MongoDB, and AWS.
             </motion.p>
             <motion.div
               className="flex space-x-4"
@@ -125,7 +125,7 @@ const Hero = () => {
             />
             <div className="relative w-64 h-64 md:w-80 md:h-80 mx-auto">
               <img
-                src="https://media.licdn.com/dms/image/v2/D4D03AQF4bceXA2gekg/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1709313561837?e=1752105600&v=beta&t=xRO2pD7r0kgTNcpFgRZ4mLZKSr21j0F4G9MXhMfMzm4"
+                src="https://media.licdn.com/dms/image/v2/D4D03AQF4bceXA2gekg/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1709313561837?e=1782950400&v=beta&t=MHAu6B5RRy7inb-idwU-J8iQaImbTptZXxEGY6Jceoc"
                 alt="Profile"
                 className="w-full h-full rounded-full object-cover border-4 border-white dark:border-gray-700 shadow-2xl"
               />

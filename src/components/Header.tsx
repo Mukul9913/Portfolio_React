@@ -8,9 +8,9 @@ const Header = () => {
 
   const menuItems = [
     { name: 'Home', to: 'home' },
-    { name: 'About', to: 'about' },
     { name: 'Experience', to: 'experience' },
     { name: 'Skills', to: 'skills' },
+    { name: 'Education', to: 'education' },
     { name: 'Projects', to: 'projects' },
     { name: 'Contact', to: 'contact' },
   ];

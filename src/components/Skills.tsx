@@ -4,12 +4,11 @@ import SkillCard from './SkillCard';
 
 const Skills = () => {
   const skills = {
-    "Frontend": ["JavaScript (ES6+)", "HTML5", "CSS3", "Bootstrap", "React.js", "Vue.js"],
-    "Backend": ["Node.js", "Express.js", "EJS"],
-    "Database": ["MongoDB", "MySQL", "PostgreSQL"],
-    "Tools": ["GitHub", "Postman", "Swagger"],
-    "Cloud": ["AWS (EC2, S3)"],
-    "Languages": ["English", "Hindi"]
+    "Frontend": ["React.js", "Next.js", "Vue.js", "JavaScript (ES6+)", "Redux Toolkit", "HTML5", "CSS3", "Tailwind CSS", "Bootstrap"],
+    "Backend": ["Node.js", "Express.js", "REST APIs", "JWT Authentication", "OAuth 2.0", "RBAC", "Socket.IO"],
+    "Databases": ["PostgreSQL", "MongoDB", "MySQL", "Database Design", "Query Optimization"],
+    "Cloud & DevOps": ["AWS S3", "AWS EC2", "Docker", "Git", "GitHub", "CI/CD"],
+    "Tools & Integrations": ["Stripe", "Google Maps API", "Swagger", "Postman", "N8N", "Fedilus CLI"]
   };
 
   return (
