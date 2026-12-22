@@ -1,79 +1,112 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Briefcase } from 'lucide-react';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { Briefcase, MapPin, Calendar } from 'lucide-react';
+import { EXPERIENCES } from '../data/portfolioData';
 
-const Experience = () => {
-  const experiences = [
-    {
-      company: "Web N Soft Solution, Indore",
-      position: "Full Stack Developer",
-      duration: "July 2023 – Present",
-      description: [
-        "TripBuddy – Property & Car Rental Platform: Developed a multi-role rental marketplace (Guests, Hosts, Car Hosts, Admins, Super Admins) supporting property and vehicle rentals. Built end-to-end booking workflows, OTP authentication, Google OAuth, RBAC, and integrated Stripe PaymentIntent APIs. Built real-time chat and notifications using Socket.IO, geolocation-based search, and optimized state management with Redux Toolkit.",
-        "N8N Multi-Tenant Automation SaaS: Transformed N8N Community Edition into a scalable multi-tenant SaaS platform with tenant-based data isolation, user invitation workflows, execution tracking, usage limits, and subscription features.",
-        "Gondli Wellness Platform: Developed a wellness platform connecting 500+ service providers with Google Maps-based location search and AWS S3 media storage. Built optimized, responsive UIs using Next.js with server-side rendering for improved SEO and performance.",
-        "ABDM Healthcare Integration: Developed secure APIs for ABDM Milestone 2 & 3 healthcare integrations with encrypted health record linking. Implemented consent management workflows, Fedilus CLI encryption, and Swagger API documentation.",
-        "Import-Export Analytics Platform: Developed analytics dashboards, collaboration modules, role-based access management, and Stripe subscription management."
-      ]
-    },
-    {
-      company: "InfoBeans Foundation, Indore",
-      position: "Full Stack Developer Intern",
-      duration: "September 2022 – July 2023",
-      description: [
-        "Multi-Vendor Handicraft Marketplace (MERN): Developed vendor, customer, and admin modules using React.js and Node.js with Redux Toolkit state management. Improved application performance by 30% through infinite scrolling and API response optimization.",
-        "Single-Vendor E-Commerce Platform: Built responsive e-commerce functionality using Express.js, EJS, and MySQL with inventory and order management modules."
-      ]
-    }
-  ];
+const Experience: React.FC = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start 75%', 'end 80%'],
+  });
+
+  const lineScaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   return (
-    <section id="experience" className="py-20 bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+    <section id="experience" className="py-24 bg-[var(--bg-secondary)] transition-colors duration-300">
       <div className="container mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, amount: 0.15 }}
+          className="text-center max-w-2xl mx-auto mb-16"
         >
-          <h2 className="text-3xl font-bold text-center mb-12 dark:text-white">Work Experience</h2>
-          <div className="space-y-8">
-            {experiences.map((exp, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, x: -20 }}
+          <span className="text-xs font-semibold uppercase tracking-widest text-sky-600 dark:text-cyan-400">
+            Career Timeline
+          </span>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold mt-2 text-slate-900 dark:text-white">
+            Work Experience
+          </h2>
+          <p className="text-slate-600 dark:text-slate-400 mt-3">
+            4+ years of shipping multi-tenant SaaS platforms, marketplaces, and production web applications.
+          </p>
+        </motion.div>
+
+        <div ref={containerRef} className="relative max-w-4xl mx-auto pl-8 sm:pl-12">
+          {/* Background track */}
+          <div
+            aria-hidden="true"
+            className="absolute left-3 sm:left-5 top-2 bottom-2 w-[2px] bg-slate-200 dark:bg-slate-800"
+          />
+          {/* Scroll-drawn animated vertical line */}
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleY: lineScaleY }}
+            className="absolute left-3 sm:left-5 top-2 bottom-2 w-[2px] origin-top bg-sky-600 dark:bg-cyan-400"
+          />
+
+          <div className="space-y-10">
+            {EXPERIENCES.map((exp, idx) => (
+              <motion.article
+                key={exp.company}
+                initial={{ opacity: 0, x: -16 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                viewport={{ once: true }}
-                className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6"
+                transition={{ duration: 0.5, delay: idx * 0.1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                className="relative glass-card rounded-2xl p-6 sm:p-8 shadow-sm hover:border-sky-600/40 dark:hover:border-cyan-400/40 transition-colors"
               >
-                <div className="flex items-start">
-                  <div className="p-2 bg-blue-100 dark:bg-blue-900/50 rounded-lg mr-4">
-                    <Briefcase className="text-blue-600 dark:text-blue-400" />
+                {/* Timeline node */}
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-[2.15rem] sm:-left-[2.65rem] top-8 w-4 h-4 rounded-full bg-sky-600 dark:bg-cyan-400 ring-4 ring-[var(--bg-secondary)]"
+                />
+
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+                  <div className="flex items-start gap-3.5">
+                    <div className="p-2.5 rounded-xl bg-sky-500/15 dark:bg-cyan-400/15 text-sky-600 dark:text-cyan-400 shrink-0">
+                      <Briefcase className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+                        {exp.position}
+                      </h3>
+                      <p className="text-sky-600 dark:text-cyan-400 font-medium text-sm sm:text-base">{exp.company}</p>
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <h3 className="text-xl font-semibold text-gray-800 dark:text-white">{exp.company}</h3>
-                    <p className="text-blue-600 font-medium dark:text-blue-400">{exp.position}</p>
-                    <p className="text-gray-500 dark:text-gray-400 text-sm mb-4">{exp.duration}</p>
-                    <ul className="list-disc ml-5 dark:text-gray-300 text-gray-600 space-y-2">
-                      {exp.description.map((item, i) => {
-                        const parts = item.split(': ');
-                        if (parts.length > 1) {
-                          return (
-                            <li key={i} className="leading-relaxed">
-                              <strong className="text-gray-800 dark:text-gray-200">{parts[0]}</strong>: {parts.slice(1).join(': ')}
-                            </li>
-                          );
-                        }
-                        return <li key={i} className="leading-relaxed">{item}</li>;
-                      })}
-                    </ul>
+
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                      <Calendar className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" aria-hidden="true" />
+                      {exp.duration}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800/80">
+                      <MapPin className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" aria-hidden="true" />
+                      {exp.location}
+                    </span>
                   </div>
                 </div>
-              </motion.div>
+
+                <ul className="space-y-3 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                  {exp.projects.map((proj) => (
+                    <li key={proj.name} className="leading-relaxed flex items-start gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="mt-2 w-1.5 h-1.5 rounded-full bg-sky-600 dark:bg-cyan-400 shrink-0"
+                      />
+                      <span>
+                        <strong className="text-slate-900 dark:text-white font-semibold">
+                          {proj.name}:
+                        </strong>{' '}
+                        {proj.summary}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </motion.article>
             ))}
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

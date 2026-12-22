@@ -1,148 +1,308 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Github, Linkedin, Mail, Phone } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useInView } from 'framer-motion';
+import { Link } from 'react-scroll';
+import {
+  Github,
+  Linkedin,
+  Mail,
+  Phone,
+  MapPin,
+  Download,
+  ArrowDownRight,
+} from 'lucide-react';
+import { PROFILE, PROJECTS } from '../data/portfolioData';
 
-const Hero = () => {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-      },
-    },
+/**
+ * Magnetic wrapper that subtly pulls CTA buttons toward the cursor on desktop.
+ */
+const MagneticButton: React.FC<{ children: React.ReactNode; className?: string }> = ({
+  children,
+  className = '',
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left - rect.width / 2) * 0.22;
+    const y = (e.clientY - rect.top - rect.height / 2) * 0.22;
+    setPos({ x, y });
   };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: 'easeOut',
-      },
-    },
-  };
+  const handleMouseLeave = () => setPos({ x: 0, y: 0 });
 
-  const imageVariants = {
-    hidden: { opacity: 0, scale: 0.8 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: {
-        duration: 0.8,
-        ease: 'easeOut',
-      },
-    },
-  };
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      animate={{ x: pos.x, y: pos.y }}
+      transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+      className={`inline-block ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+};
 
-  const glowVariants = {
-    hidden: { opacity: 0, scale: 0.8 },
-    visible: {
-      opacity: [0.3, 0.5, 0.3],
-      scale: [1, 1.1, 1],
-      transition: {
-        duration: 3,
-        repeat: Infinity,
-        ease: 'easeInOut',
-      },
-    },
-  };
+/**
+ * Animated number counter that counts up when first scrolled into view.
+ */
+const AnimatedCounter: React.FC<{ target: number; suffix?: string; label: string }> = ({
+  target,
+  suffix = '',
+  label,
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.5 });
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!isInView) return;
+    let frame = 0;
+    const totalFrames = 28;
+    const timer = window.setInterval(() => {
+      frame += 1;
+      const progress = Math.min(frame / totalFrames, 1);
+      setCount(Math.round(target * progress));
+      if (frame >= totalFrames) window.clearInterval(timer);
+    }, 24);
+    return () => window.clearInterval(timer);
+  }, [isInView, target]);
+
+  return (
+    <div ref={ref} className="glass-card rounded-2xl px-5 py-4">
+      <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+        {count}
+        <span className="text-sky-600 dark:text-cyan-400">{suffix}</span>
+      </div>
+      <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">{label}</div>
+    </div>
+  );
+};
+
+const Hero: React.FC = () => {
+  const [roleIndex, setRoleIndex] = useState(0);
+  const [displayedRole, setDisplayedRole] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // Typewriter / rotating role effect
+  useEffect(() => {
+    const currentRole = PROFILE.rotatingRoles[roleIndex];
+    const speed = isDeleting ? 36 : 68;
+
+    const timeout = window.setTimeout(() => {
+      if (!isDeleting) {
+        const next = currentRole.slice(0, displayedRole.length + 1);
+        setDisplayedRole(next);
+        if (next === currentRole) {
+          window.setTimeout(() => setIsDeleting(true), 1400);
+        }
+      } else {
+        const next = currentRole.slice(0, displayedRole.length - 1);
+        setDisplayedRole(next);
+        if (next === '') {
+          setIsDeleting(false);
+          setRoleIndex((prev) => (prev + 1) % PROFILE.rotatingRoles.length);
+        }
+      }
+    }, speed);
+
+    return () => window.clearTimeout(timeout);
+  }, [displayedRole, isDeleting, roleIndex]);
+
+  const nameWords = PROFILE.name.split(' ');
 
   return (
     <section
       id="home"
-      className="min-h-screen flex items-center pt-20 bg-gradient-to-b from-gray-50 to-gray-200 dark:from-gray-900 dark:to-gray-800"
+      className="relative min-h-screen flex items-center pt-28 pb-20 overflow-hidden"
     >
-      <div className="container mx-auto px-6">
+      {/* Animated gradient mesh background */}
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
         <motion.div
-          className="flex flex-col md:flex-row items-center justify-between"
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <motion.div className="md:w-1/2" variants={itemVariants}>
-            <motion.h1
-              className="text-5xl md:text-6xl font-extrabold text-gray-800 dark:text-white mb-4 tracking-tight"
-              variants={itemVariants}
-            >
-              MUKUL DIXIT
-            </motion.h1>
-            <motion.h2
-              className="text-2xl md:text-3xl font-semibold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-500 dark:from-blue-400 dark:to-indigo-400 mb-6"
-              variants={itemVariants}
-            >
-              Full Stack MERN Developer | 3+ Years Experience
-            </motion.h2>
-            <motion.p
-              className="text-gray-600 dark:text-gray-300 mb-8 text-lg max-w-lg leading-relaxed"
-              variants={itemVariants}
-            >
-              Results-driven Full Stack MERN Developer with 3+ years of experience building scalable SaaS platforms, rental marketplaces, healthcare solutions, and enterprise web applications. Proficient in React.js, Next.js, Node.js, Express.js, PostgreSQL, MongoDB, and AWS.
-            </motion.p>
+          animate={{ x: [0, 35, 0], y: [0, -25, 0] }}
+          transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute -top-32 -left-24 w-[28rem] h-[28rem] rounded-full bg-sky-500/15 dark:bg-cyan-400/15 blur-[110px]"
+        />
+        <motion.div
+          animate={{ x: [0, -30, 0], y: [0, 30, 0] }}
+          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute bottom-0 right-0 w-[30rem] h-[30rem] rounded-full bg-indigo-500/15 blur-[120px]"
+        />
+      </div>
+
+      <div className="container mx-auto px-6 relative z-10">
+        <div className="flex flex-col-reverse lg:flex-row items-center justify-between gap-12">
+          {/* Left column */}
+          <div className="lg:w-7/12 text-center lg:text-left">
             <motion.div
-              className="flex space-x-4"
-              variants={itemVariants}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-card text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 mb-6"
             >
-              <a
-                href="http://github.com/Mukul9913"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 bg-gray-800 dark:bg-gray-700 text-white rounded-full hover:bg-gray-700 dark:hover:bg-gray-600 transition-all transform hover:scale-110"
-              >
-                <Github size={24} />
-              </a>
-              <a
-                href="http://www.linkedin.com/in/mukul-dixit-in"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 bg-blue-600 dark:bg-blue-500 text-white rounded-full hover:bg-blue-700 dark:hover:bg-blue-600 transition-all transform hover:scale-110"
-              >
-                <Linkedin size={24} />
-              </a>
-              <a
-                href="mailto:mukuldixit931@gmail.com"
-                className="p-3 bg-red-500 dark:bg-red-400 text-white rounded-full hover:bg-red-600 dark:hover:bg-red-500 transition-all transform hover:scale-110"
-              >
-                <Mail size={24} />
-              </a>
-              <a
-                href="tel:+919131680911"
-                className="p-3 bg-green-500 dark:bg-green-400 text-white rounded-full hover:bg-green-600 dark:hover:bg-green-500 transition-all transform hover:scale-110"
-              >
-                <Phone size={24} />
-              </a>
+              <MapPin className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" aria-hidden="true" />
+              <span>{PROFILE.location}</span>
+              <span className="text-slate-400 dark:text-slate-600">•</span>
+              <span className="text-sky-600 dark:text-cyan-400 font-semibold">{PROFILE.experienceLabel}</span>
             </motion.div>
-          </motion.div>
-          <motion.div
-            className="md:w-1/2 mt-12 md:mt-0 relative"
-            variants={imageVariants}
-          >
+
+            {/* Split-text headline reveal */}
+            <h1 className="font-display text-4xl sm:text-6xl xl:text-7xl font-bold tracking-tight text-slate-900 dark:text-white mb-4 leading-[1.05]">
+              {nameWords.map((word, wIdx) => (
+                <span key={word} className="inline-block mr-3 sm:mr-4 overflow-hidden align-bottom">
+                  <motion.span
+                    initial={{ y: '100%', opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{
+                      duration: 0.55,
+                      delay: 0.08 * wIdx,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="inline-block"
+                  >
+                    {word}
+                  </motion.span>
+                </span>
+              ))}
+            </h1>
+
+            {/* Typing / rotating role text */}
+            <div className="min-h-[2.5rem] flex items-center justify-center lg:justify-start mb-6">
+              <h2 className="font-display text-xl sm:text-2xl md:text-3xl font-semibold text-sky-600 dark:text-cyan-400">
+                {displayedRole}
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-[2px] h-6 sm:h-7 bg-sky-600 dark:bg-cyan-400 ml-1 align-middle animate-pulse"
+                />
+              </h2>
+            </div>
+
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.22 }}
+              className="text-slate-600 dark:text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed mb-8"
+            >
+              {PROFILE.summary}
+            </motion.p>
+
+            {/* Magnetic CTAs */}
             <motion.div
-              className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-200 to-indigo-200 dark:from-blue-800 dark:to-indigo-800 opacity-50 blur-2xl"
-              variants={glowVariants}
-            />
-            <div className="relative w-64 h-64 md:w-80 md:h-80 mx-auto">
-              <img
-                src="https://media.licdn.com/dms/image/v2/D4D03AQF4bceXA2gekg/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1709313561837?e=1782950400&v=beta&t=MHAu6B5RRy7inb-idwU-J8iQaImbTptZXxEGY6Jceoc"
-                alt="Profile"
-                className="w-full h-full rounded-full object-cover border-4 border-white dark:border-gray-700 shadow-2xl"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.32 }}
+              className="flex flex-wrap items-center justify-center lg:justify-start gap-4 mb-10"
+            >
+              <MagneticButton>
+                <Link
+                  to="projects"
+                  smooth={true}
+                  offset={-80}
+                  duration={500}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white dark:bg-cyan-400 dark:hover:bg-cyan-300 dark:text-slate-950 font-semibold text-sm sm:text-base transition-colors cursor-pointer shadow-lg shadow-cyan-500/25"
+                >
+                  Explore Projects
+                  <ArrowDownRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              </MagneticButton>
+
+              <MagneticButton>
+                <a
+                  href={PROFILE.resumeUrl}
+                  download="Mukul_Dixit_Resume.pdf"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full glass-card font-semibold text-sm sm:text-base text-slate-800 dark:text-white hover:border-sky-600/60 dark:hover:border-cyan-400/60 transition-colors"
+                >
+                  <Download className="w-4 h-4 text-sky-600 dark:text-cyan-400" aria-hidden="true" />
+                  Download Resume
+                </a>
+              </MagneticButton>
+
+              <div className="flex items-center gap-2.5">
+                <a
+                  href={PROFILE.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Mukul Dixit GitHub profile"
+                  className="p-3 rounded-full glass-card text-slate-700 dark:text-slate-200 hover:text-sky-600 dark:hover:text-cyan-400 hover:border-sky-600/50 dark:hover:border-cyan-400/50 transition-colors"
+                >
+                  <Github className="w-5 h-5" />
+                </a>
+                <a
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Mukul Dixit LinkedIn profile"
+                  className="p-3 rounded-full glass-card text-slate-700 dark:text-slate-200 hover:text-sky-600 dark:hover:text-cyan-400 hover:border-sky-600/50 dark:hover:border-cyan-400/50 transition-colors"
+                >
+                  <Linkedin className="w-5 h-5" />
+                </a>
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  aria-label="Email Mukul Dixit"
+                  className="p-3 rounded-full glass-card text-slate-700 dark:text-slate-200 hover:text-sky-600 dark:hover:text-cyan-400 hover:border-sky-600/50 dark:hover:border-cyan-400/50 transition-colors"
+                >
+                  <Mail className="w-5 h-5" />
+                </a>
+                <a
+                  href={PROFILE.phoneHref}
+                  aria-label="Call Mukul Dixit"
+                  className="p-3 rounded-full glass-card text-slate-700 dark:text-slate-200 hover:text-sky-600 dark:hover:text-cyan-400 hover:border-sky-600/50 dark:hover:border-cyan-400/50 transition-colors"
+                >
+                  <Phone className="w-5 h-5" />
+                </a>
+              </div>
+            </motion.div>
+
+            {/* Animated counters */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 max-w-xl mx-auto lg:mx-0">
+              <AnimatedCounter target={PROFILE.experienceYears} suffix="+" label="Years Experience" />
+              <AnimatedCounter target={PROJECTS.length} label="Projects Delivered" />
+              <div className="col-span-2 sm:col-span-1 glass-card rounded-2xl px-5 py-4 flex flex-col justify-center">
+                <div className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                  MERN + SaaS
+                </div>
+                <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+                  Multi-Tenant Focus
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right column: Profile avatar */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.65, ease: 'easeOut' }}
+            className="lg:w-5/12 flex justify-center"
+          >
+            <div className="relative w-60 h-60 sm:w-72 sm:h-72 md:w-80 md:h-80">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-4 rounded-full bg-gradient-to-tr from-cyan-400/30 via-indigo-500/20 to-transparent blur-2xl"
               />
+              <div className="relative w-full h-full rounded-full p-1.5 glass-card">
+                <img
+                  src="/profile.jpg"
+                  alt="Mukul Dixit - Full Stack MERN Developer"
+                  width={320}
+                  height={320}
+                  loading="eager"
+                  decoding="async"
+                  className="w-full h-full rounded-full object-cover"
+                />
+              </div>
               <motion.div
-                className="absolute inset-0 rounded-full border-2 border-blue-500 dark:border-blue-400 opacity-50"
-                animate={{
-                  rotate: 360,
-                }}
-                transition={{
-                  duration: 20,
-                  repeat: Infinity,
-                  ease: 'linear',
-                }}
+                aria-hidden="true"
+                animate={{ rotate: 360 }}
+                transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
+                className="absolute -inset-2 rounded-full border border-dashed border-sky-600/40 dark:border-cyan-400/40 pointer-events-none"
               />
             </div>
           </motion.div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
